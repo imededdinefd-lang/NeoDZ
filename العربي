@@ -1,0 +1,1149 @@
+NEODZ/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── gradle/
+│   └── libs.versions.toml
+├── app/
+│   ├── build.gradle.kts
+│   └── src/
+│       └── main/
+│           ├── AndroidManifest.xml
+│           └── java/com/neodz/launcher/
+│               ├── NeodzApplication.kt
+│               ├── MainActivity.kt
+│               └── navigation/
+│                   └── NeodzNavHost.kt
+├── core/
+│   ├── common/
+│   │   ├── build.gradle.kts
+│   │   └── src/main/java/com/neodz/launcher/core/common/
+│   │       └── dispatcher/DispatcherProvider.kt
+│   ├── model/
+│   │   ├── build.gradle.kts
+│   │   └── src/main/java/com/neodz/launcher/core/model/
+│   │       └── AppInfo.kt
+│   ├── data/
+│   │   ├── build.gradle.kts
+│   │   └── src/main/java/com/neodz/launcher/core/data/
+│   │       ├── di/DataModule.kt
+│   │       ├── icon/AppIconCache.kt
+│   │       ├── receiver/PackageChangeObserver.kt
+│   │       └── repository/AppRepositoryImpl.kt
+│   └── designsystem/
+│       ├── build.gradle.kts
+│       └── src/main/java/com/neodz/launcher/core/designsystem/
+│           ├── theme/Color.kt
+│           ├── theme/Theme.kt
+│           └── theme/Type.kt
+└── feature/
+    └── home/
+        ├── build.gradle.kts
+        └── src/main/java/com/neodz/launcher/feature/home/
+            ├── HomeScreen.kt
+            ├── HomeUiState.kt
+            └── HomeViewModel.kt
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "NEODZ"
+
+include(
+    ":app",
+    ":core:common",
+    ":core:model",
+    ":core:data",
+    ":core:designsystem",
+    ":feature:home"
+)
+[versions]
+agp = "8.7.3"
+kotlin = "2.0.21"
+ksp = "2.0.21-1.0.28"
+hilt = "2.52"
+coreKtx = "1.15.0"
+lifecycleRuntimeKtx = "2.8.7"
+activityCompose = "1.9.3"
+composeBom = "2024.12.01"
+navigationCompose = "2.8.5"
+coroutines = "1.9.0"
+hiltNavigationCompose = "1.2.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose", name = "ui" }
+androidx-compose-ui-graphics = { group = "androidx.compose", name = "ui-graphics" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose", name = "ui-tooling-preview" }
+androidx-compose-ui-tooling = { group = "androidx.compose", name = "ui-tooling" }
+androidx-compose-material3 = { group = "androidx.compose", name = "material3" }
+
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt.navigation.compose", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt.android) apply false
+}
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace = "com.neodz.launcher.core.model"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+package com.neodz.launcher.core.model
+
+import androidx.compose.runtime.Immutable
+
+@Immutable
+data class AppInfo(
+    val packageName: String,
+    val activityName: String,
+    val label: String,
+    val isSystemApp: Boolean
+) {
+    val componentKey: String
+        get() = "$packageName/$activityName"
+}
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt.android)
+}
+
+android {
+    namespace = "com.neodz.launcher.core.common"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+package com.neodz.launcher.core.common.dispatcher
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
+import javax.inject.Singleton
+
+interface DispatcherProvider {
+    val main: CoroutineDispatcher
+    val io: CoroutineDispatcher
+    val default: CoroutineDispatcher
+}
+
+@Singleton
+class DefaultDispatcherProvider @Inject constructor() : DispatcherProvider {
+    override val main: CoroutineDispatcher = Dispatchers.Main.immediate
+    override val io: CoroutineDispatcher = Dispatchers.IO
+    override val default: CoroutineDispatcher = Dispatchers.Default
+}
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "com.neodz.launcher.core.designsystem"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.material3)
+}
+package com.neodz.launcher.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+
+val NeodzDarkBackground = Color(0xFF0A0E14)
+val NeodzGlassSurface = Color(0x26FFFFFF)
+val NeodzGlassBorder = Color(0x40FFFFFF)
+val NeodzTextPrimary = Color(0xF5FFFFFF)
+val NeodzTextSecondary = Color(0xB8E6EEF8)
+val NeodzAccent = Color(0xFF5CE1E6)
+package com.neodz.launcher.core.designsystem.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+val NeodzTypography = Typography(
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    )
+)
+package com.neodz.launcher.core.designsystem.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+
+private val NeodzColorScheme = darkColorScheme(
+    primary = NeodzAccent,
+    background = NeodzDarkBackground,
+    surface = NeodzGlassSurface,
+    onBackground = NeodzTextPrimary,
+    onSurface = NeodzTextPrimary
+)
+
+@Immutable
+data class LiquidGlassTokens(
+    val surfaceColor: androidx.compose.ui.graphics.Color,
+    val borderColor: androidx.compose.ui.graphics.Color
+)
+
+val LocalLiquidGlassTokens = androidx.compose.runtime.staticCompositionLocalOf {
+    LiquidGlassTokens(
+        surfaceColor = NeodzGlassSurface,
+        borderColor = NeodzGlassBorder
+    )
+}
+
+@Composable
+fun NeodzTheme(
+    content: @Composable () -> Unit
+) {
+    val glassTokens = LiquidGlassTokens(
+        surfaceColor = NeodzGlassSurface,
+        borderColor = NeodzGlassBorder
+    )
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalLiquidGlassTokens provides glassTokens
+    ) {
+        MaterialTheme(
+            colorScheme = NeodzColorScheme,
+            typography = NeodzTypography,
+            content = content
+        )
+    }
+}
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt.android)
+}
+
+android {
+    namespace = "com.neodz.launcher.core.data"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:common"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+package com.neodz.launcher.core.data.icon
+
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
+import android.util.LruCache
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class AppIconCache @Inject constructor(
+    private val packageManager: PackageManager
+) {
+    private val maxEntries = 256
+
+    private val cache = object : LruCache<String, Drawable>(maxEntries) {
+        override fun sizeOf(key: String, value: Drawable): Int = 1
+    }
+
+    fun getIcon(packageName: String, activityName: String): Drawable? {
+        val key = "$packageName/$activityName"
+        cache.get(key)?.let { return it }
+
+        return runCatching {
+            val component = ComponentName(packageName, activityName)
+            packageManager.getActivityIcon(component)
+        }.getOrElse {
+            runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
+        }?.also { drawable ->
+            cache.put(key, drawable)
+        }
+    }
+
+    fun evictPackage(packageName: String) {
+        val snapshot = cache.snapshot()
+        for (key in snapshot.keys) {
+            if (key.startsWith("$packageName/")) {
+                cache.remove(key)
+            }
+        }
+    }
+
+    fun clear() {
+        cache.evictAll()
+    }
+}
+package com.neodz.launcher.core.data.receiver
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+sealed interface PackageChangeEvent {
+    data class Added(val packageName: String) : PackageChangeEvent
+    data class Replaced(val packageName: String) : PackageChangeEvent
+    data class Removed(val packageName: String) : PackageChangeEvent
+}
+
+@Singleton
+class PackageChangeObserver @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    fun observe(): Flow<PackageChangeEvent> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                val action = intent?.action ?: return
+                val pkgName = intent.data?.schemeSpecificPart ?: return
+                val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+
+                when (action) {
+                    Intent.ACTION_PACKAGE_ADDED -> {
+                        if (!replacing) {
+                            trySend(PackageChangeEvent.Added(pkgName))
+                        }
+                    }
+                    Intent.ACTION_PACKAGE_REPLACED -> {
+                        trySend(PackageChangeEvent.Replaced(pkgName))
+                    }
+                    Intent.ACTION_PACKAGE_REMOVED -> {
+                        if (!replacing) {
+                            trySend(PackageChangeEvent.Removed(pkgName))
+                        }
+                    }
+                }
+            }
+        }
+
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+
+        awaitClose {
+            runCatching { context.unregisterReceiver(receiver) }
+        }
+    }
+}
+package com.neodz.launcher.core.data.repository
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
+import android.os.Build
+import com.neodz.launcher.core.common.dispatcher.DispatcherProvider
+import com.neodz.launcher.core.data.icon.AppIconCache
+import com.neodz.launcher.core.data.receiver.PackageChangeEvent
+import com.neodz.launcher.core.data.receiver.PackageChangeObserver
+import com.neodz.launcher.core.model.AppInfo
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withContext
+import java.text.Collator
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
+
+interface AppRepository {
+    fun observeLaunchableApps(): Flow<List<AppInfo>>
+    suspend fun getLaunchableApps(): List<AppInfo>
+    fun getAppIcon(packageName: String, activityName: String): Drawable?
+    fun launchApp(packageName: String, activityName: String): Result<Unit>
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@Singleton
+class AppRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val packageManager: PackageManager,
+    private val iconCache: AppIconCache,
+    private val packageChangeObserver: PackageChangeObserver,
+    private val dispatchers: DispatcherProvider
+) : AppRepository {
+
+    override fun observeLaunchableApps(): Flow<List<AppInfo>> {
+        return packageChangeObserver.observe()
+            .onStart { emit(PackageChangeEvent.Replaced(context.packageName)) }
+            .flatMapLatest { event ->
+                when (event) {
+                    is PackageChangeEvent.Removed -> iconCache.evictPackage(event.packageName)
+                    is PackageChangeEvent.Replaced -> iconCache.evictPackage(event.packageName)
+                    is PackageChangeEvent.Added -> Unit
+                }
+                flow { emit(queryLaunchableAppsInternal()) }
+            }
+            .flowOn(dispatchers.io)
+    }
+
+    override suspend fun getLaunchableApps(): List<AppInfo> = withContext(dispatchers.io) {
+        queryLaunchableAppsInternal()
+    }
+
+    override fun getAppIcon(packageName: String, activityName: String): Drawable? {
+        return iconCache.getIcon(packageName, activityName)
+    }
+
+    override fun launchApp(packageName: String, activityName: String): Result<Unit> {
+        return runCatching {
+            val component = ComponentName(packageName, activityName)
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                this.component = component
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            }
+            context.startActivity(intent)
+        }
+    }
+
+    private fun queryLaunchableAppsInternal(): List<AppInfo> {
+        val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+
+        val resolveInfos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentActivities(
+                mainIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(mainIntent, 0)
+        }
+
+        val collator = Collator.getInstance(Locale.getDefault()).apply {
+            strength = Collator.PRIMARY
+        }
+
+        val selfPackage = context.packageName
+
+        return resolveInfos
+            .asSequence()
+            .mapNotNull { info ->
+                val activityInfo = info.activityInfo ?: return@mapNotNull null
+                val pkg = activityInfo.packageName
+                if (pkg == selfPackage) return@mapNotNull null
+
+                val label = info.loadLabel(packageManager)?.toString()?.trim()
+                    .takeUnless { it.isNullOrEmpty() }
+                    ?: pkg
+
+                val isSystem = (activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+
+                AppInfo(
+                    packageName = pkg,
+                    activityName = activityInfo.name,
+                    label = label,
+                    isSystemApp = isSystem
+                )
+            }
+            .distinctBy { it.componentKey }
+            .sortedWith { a, b -> collator.compare(a.label, b.label) }
+            .toList()
+    }
+}
+package com.neodz.launcher.core.data.di
+
+import android.content.Context
+import android.content.pm.PackageManager
+import com.neodz.launcher.core.common.dispatcher.DefaultDispatcherProvider
+import com.neodz.launcher.core.common.dispatcher.DispatcherProvider
+import com.neodz.launcher.core.data.repository.AppRepository
+import com.neodz.launcher.core.data.repository.AppRepositoryImpl
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAppRepository(impl: AppRepositoryImpl): AppRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDispatcherProvider(impl: DefaultDispatcherProvider): DispatcherProvider
+
+    companion object {
+        @Provides
+        @Singleton
+        fun providePackageManager(
+            @ApplicationContext context: Context
+        ): PackageManager = context.packageManager
+    }
+}
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt.android)
+}
+
+android {
+    namespace = "com.neodz.launcher.feature.home"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:common"))
+    implementation(project(":core:data"))
+    implementation(project(":core:designsystem"))
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+package com.neodz.launcher.feature.home
+
+import androidx.compose.runtime.Immutable
+import com.neodz.launcher.core.model.AppInfo
+
+@Immutable
+data class HomeUiState(
+    val isLoading: Boolean = true,
+    val apps: List<AppInfo> = emptyList(),
+    val launchError: String? = null
+)
+package com.neodz.launcher.feature.home
+
+import android.graphics.drawable.Drawable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.neodz.launcher.core.data.repository.AppRepository
+import com.neodz.launcher.core.model.AppInfo
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import javax.inject.Inject
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val appRepository: AppRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    init {
+        observeApps()
+    }
+
+    private fun observeApps() {
+        appRepository.observeLaunchableApps()
+            .onEach { apps ->
+                _uiState.update { current ->
+                    current.copy(
+                        isLoading = false,
+                        apps = apps,
+                        launchError = null
+                    )
+                }
+            }
+            .catch { throwable ->
+                _uiState.update { current ->
+                    current.copy(
+                        isLoading = false,
+                        launchError = throwable.message ?: "Failed to load apps"
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun getIcon(app: AppInfo): Drawable? {
+        return appRepository.getAppIcon(app.packageName, app.activityName)
+    }
+
+    fun onAppClick(app: AppInfo) {
+        appRepository.launchApp(app.packageName, app.activityName)
+            .onFailure { error ->
+                _uiState.update { current ->
+                    current.copy(launchError = error.message ?: "Unable to launch ${app.label}")
+                }
+            }
+    }
+
+    fun clearLaunchError() {
+        _uiState.update { it.copy(launchError = null) }
+    }
+}
+package com.neodz.launcher.feature.home
+
+import android.graphics.drawable.Drawable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neodz.launcher.core.designsystem.theme.LocalLiquidGlassTokens
+import com.neodz.launcher.core.model.AppInfo
+import kotlin.math.min
+
+@Composable
+fun HomeRoute(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    HomeScreen(
+        uiState = uiState,
+        iconProvider = viewModel::getIcon,
+        onAppClick = viewModel::onAppClick,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun HomeScreen(
+    uiState: HomeUiState,
+    iconProvider: (AppInfo) -> Drawable?,
+    onAppClick: (AppInfo) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val systemBarPadding = WindowInsets.systemBars.asPaddingValues()
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                top = systemBarPadding.calculateTopPadding() + 12.dp,
+                bottom = systemBarPadding.calculateBottomPadding() + 12.dp
+            )
+    ) {
+        when {
+            uiState.isLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            uiState.apps.isEmpty() -> {
+                Text(
+                    text = "No launchable apps found",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    items(
+                        items = uiState.apps,
+                        key = { it.componentKey },
+                        contentType = { "launcher_app_tile" }
+                    ) { app ->
+                        val drawable = remember(app.componentKey) { iconProvider(app) }
+                        AppGridTile(
+                            app = app,
+                            icon = drawable,
+                            onClick = { onAppClick(app) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppGridTile(
+    app: AppInfo,
+    icon: Drawable?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val glassTokens = LocalLiquidGlassTokens.current
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            modifier = Modifier.size(56.dp),
+            shape = MaterialTheme.shapes.medium,
+            color = glassTokens.surfaceColor,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (icon != null) {
+                    NativeDrawableIcon(
+                        drawable = icon,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = app.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/**
+ * يرسم Drawable الأصلي للنظام داخل المساحة المتاحة مع الحفاظ الكامل على نسبة الأبعاد (Aspect Ratio)
+ * دون قص أو تمديد أو فرض قناع أو تعديل ألوان.
+ */
+@Composable
+private fun NativeDrawableIcon(
+    drawable: Drawable,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val canvasWidth = size.width.toInt()
+        val canvasHeight = size.height.toInt()
+        if (canvasWidth <= 0 || canvasHeight <= 0) return@Canvas
+
+        val intrinsicW = drawable.intrinsicWidth
+        val intrinsicH = drawable.intrinsicHeight
+
+        val targetW: Int
+        val targetH: Int
+
+        if (intrinsicW > 0 && intrinsicH > 0) {
+            val scale = min(
+                canvasWidth.toFloat() / intrinsicW.toFloat(),
+                canvasHeight.toFloat() / intrinsicH.toFloat()
+            )
+            targetW = (intrinsicW * scale).toInt().coerceAtLeast(1)
+            targetH = (intrinsicH * scale).toInt().coerceAtLeast(1)
+        } else {
+            val side = min(canvasWidth, canvasHeight).coerceAtLeast(1)
+            targetW = side
+            targetH = side
+        }
+
+        val left = (canvasWidth - targetW) / 2
+        val top = (canvasHeight - targetH) / 2
+
+        drawIntoCanvas { canvas ->
+            drawable.setBounds(left, top, left + targetW, top + targetH)
+            drawable.draw(canvas.nativeCanvas)
+        }
+    }
+}
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt.android)
+}
+
+android {
+    namespace = "com.neodz.launcher"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.neodz.launcher"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0-alpha"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:common"))
+    implementation(project(":core:data"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":feature:home"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".NeodzApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NeodzLauncher">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:windowSoftInputMode="adjustNothing">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+package com.neodz.launcher
+
+import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class NeodzApplication : Application()
+package com.neodz.launcher.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.neodz.launcher.feature.home.HomeRoute
+
+object NeodzRoutes {
+    const val HOME = "neodz_home"
+}
+
+@Composable
+fun NeodzNavHost(
+    modifier: Modifier = Modifier
+) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = NeodzRoutes.HOME,
+        modifier = modifier
+    ) {
+        composable(route = NeodzRoutes.HOME) {
+            HomeRoute()
+        }
+    }
+}
+package com.neodz.launcher
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import com.neodz.launcher.core.designsystem.theme.NeodzTheme
+import com.neodz.launcher.navigation.NeodzNavHost
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            NeodzTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.background
+                ) {
+                    NeodzNavHost()
+                }
+            }
+        }
+    }
+}
+./gradlew :app:assembleDebug --stacktrace
